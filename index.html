@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCRYPT v2.0 | Premium Content Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src='https://unpkg.com/tesseract.js@v4.0.1/dist/tesseract.min.js'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent-gold: #D4AF37; }
+        body { background: #020202; font-family: 'Plus Jakarta Sans', sans-serif; color: #ffffff; }
+        .luxury-gradient { background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #D4AF37 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .glass-premium { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(25px); border: 1px solid rgba(212, 175, 55, 0.15); border-radius: 32px; }
+        .phone-mockup { width: 340px; height: 700px; border: 12px solid #111; border-radius: 50px; background: #000; position: relative; box-shadow: 0 0 80px rgba(212, 175, 55, 0.1); }
+        .btn-gold { background: linear-gradient(135deg, #D4AF37 0%, #996515 100%); color: black; font-weight: 800; }
+        .tab-active { border-bottom: 2px solid #D4AF37; color: #D4AF37; }
+        .history-card { background: rgba(255,255,255,0.05); transition: 0.3s; cursor: pointer; }
+        .history-card:hover { background: rgba(212, 175, 55, 0.1); }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-4 space-y-6">
+            <header class="mb-8">
+                <h1 class="text-4xl font-extrabold tracking-tighter">S<span class="luxury-gradient">CRYPT.</span></h1>
+                <p class="text-[10px] text-gray-500 tracking-[0.3em] uppercase">Enterprise Edition v2.0</p>
+            </header>
+
+            <div class="glass-premium p-6 space-y-4">
+                <input type="text" id="userIdea" placeholder="Topik atau Judul Konten..." class="w-full p-4 bg-white/5 border border-white/10 rounded-xl outline-none focus:border-[#D4AF37] text-sm">
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="platformSelect" class="bg-black border border-white/10 p-3 rounded-xl text-[10px] uppercase">
+                        <option value="YouTube">YouTube</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="Instagram">Instagram</option>
+                    </select>
+                    <input type="text" id="brandName" placeholder="Nama Brand (PDF)" class="bg-black border border-white/10 p-3 rounded-xl text-[10px] outline-none">
+                </div>
+
+                <div class="p-4 border border-dashed border-white/20 rounded-xl text-center relative group">
+                    <input type="file" id="imageInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+                    <p id="fileName" class="text-[9px] text-gray-400 uppercase">Input Visual (OCR)</p>
+                </div>
+
+                <button onclick="executeAI()" id="btnMain" class="btn-gold w-full py-4 rounded-xl text-[11px] uppercase tracking-widest hover:scale-[1.02] transition">Eksekusi AI</button>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-2">Riwayat Lokal</h3>
+                <div id="historyList" class="space-y-2 max-h-[300px] overflow-y-auto pr-2">
+                    </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 flex justify-center">
+            <div class="phone-mockup">
+                <div class="absolute top-10 left-0 w-full px-6 h-[80%] flex flex-col">
+                    <div id="placeholderUI" class="mt-20 text-center opacity-20">
+                        <p class="text-xs uppercase tracking-widest">Siap Memproses...</p>
+                    </div>
+
+                    <div id="previewUI" class="hidden h-full flex flex-col">
+                        <div class="flex justify-between text-[9px] font-bold mb-4 border-b border-white/10">
+                            <button onclick="showVariant(0)" id="tab0" class="pb-2 tab-active uppercase">Edukasi</button>
+                            <button onclick="showVariant(1)" id="tab1" class="pb-2 uppercase">Kontroversi</button>
+                            <button onclick="showVariant(2)" id="tab2" class="pb-2 uppercase">Cerita</button>
+                        </div>
+
+                        <div class="flex gap-4 mb-4 text-[9px] text-gray-400 font-mono">
+                            <span>Karakter: <b id="charCount" class="text-[#D4AF37]">0</b></span>
+                            <span>Kata: <b id="wordCount" class="text-[#D4AF37]">0</b></span>
+                        </div>
+
+                        <div id="outText" class="text-xs leading-relaxed text-gray-300 italic overflow-y-auto flex-grow mb-4 whitespace-pre-line pr-2"></div>
+                        
+                        <div class="space-y-2 mb-4">
+                            <button onclick="applyGhostWriter()" class="w-full py-2 bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 text-[8px] uppercase rounded-lg hover:bg-indigo-600/40 transition">Ghost Writer: Poles Bahasa</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-8 left-0 w-full px-6 space-y-2">
+                    <button onclick="copyResult()" class="w-full py-3 bg-white/5 border border-white/10 rounded-xl text-[9px] font-bold uppercase tracking-widest">Salin</button>
+                    <button onclick="exportPDF()" class="w-full py-3 bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/30 rounded-xl text-[9px] font-bold uppercase tracking-widest">Unduh PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 hidden lg:block">
+            <div class="glass-premium p-6">
+                <h4 class="text-[#D4AF37] font-bold text-sm mb-4">Tips Optimasi Konten</h4>
+                <ul class="text-[11px] text-gray-400 space-y-4">
+                    <li class="flex gap-3">
+                        <span class="text-[#D4AF37]">01</span>
+                        <span>Gunakan **Varian Kontroversi** untuk menaikkan <i>engagement</i> (komen) di 1 jam pertama.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-[#D4AF37]">02</span>
+                        <span><b>Ghost Writer</b> akan mengubah kata-kata umum menjadi kata-kata yang lebih "menjual" secara psikologis.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="text-[#D4AF37]">03</span>
+                        <span>PDF yang diunduh sudah menyertakan ketiga variasi konten untuk arsip tim kreatif Anda.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentVariants = [];
+        let activeIdx = 0;
+        let detectedOCR = "";
+        let worker = null;
+
+        // 1. OCR Background Load
+        async function initOCR() {
+            if (!worker) {
+                worker = await Tesseract.createWorker();
+                await worker.loadLanguage('ind+eng');
+                await worker.initialize('ind+eng');
+            }
+        }
+        initOCR();
+
+        document.getElementById('imageInput').onchange = async (e) => {
+            const file = e.target.files[0];
+            if(file) {
+                document.getElementById('fileName').innerText = "MEMPROSES GAMBAR...";
+                await initOCR();
+                const { data: { text } } = await worker.recognize(file);
+                detectedOCR = text.substring(0, 30).replace(/\n/g, ' ');
+                document.getElementById('fileName').innerText = "DATA SIAP: " + file.name;
+                document.getElementById('fileName').classList.add('text-[#D4AF37]');
+            }
+        };
+
+        // 2. Logic Generative (3 Varian)
+        const DB = {
+            edukasi: {
+                h: ["Rahasia [IDE] yang jarang dibahas...", "Tutorial praktis [IDE] untuk pemula.", "Cara menguasai [IDE] dalam 5 menit."],
+                b: ["Langkah pertama adalah memahami pola [IDE]. Banyak yang gagal karena mengabaikan detail ini.", "Tips pro: Gunakan [IDE] saat kondisi sedang optimal agar hasilnya maksimal."],
+                c: ["Subscribe untuk tips [IDE] harian!", "#BelajarKonten #Edukasi"]
+            },
+            kontroversi: {
+                h: ["Berhenti melakukan [IDE] seperti ini!", "Kenapa [IDE] sebenarnya membuang waktu Anda?", "Jangan percaya mitos tentang [IDE] ini."],
+                b: ["Kebanyakan orang salah paham soal [IDE]. Inilah kenyataan pahit yang tidak ingin mereka dengar.", "Jika Anda terus begini, [IDE] hanya akan menjadi beban."],
+                c: ["Debat di kolom komentar yuk!", "#Opini #Kritis #Trend"]
+            },
+            storytelling: {
+                h: ["Dulu saya benci [IDE], tapi sekarang...", "Kisah dibalik penemuan [IDE] yang luar biasa.", "Bagaimana [IDE] mengubah hidup saya."],
+                b: ["Semua berawal dari satu kegagalan kecil saat mencoba [IDE]. Saya hampir menyerah sampai akhirnya...", "Perjalanan [IDE] ini mengajarkan saya bahwa konsistensi adalah kunci."],
+                c: ["Bagikan cerita [IDE] versimu!", "#StoryTime #Inspirasi"]
+            }
+        };
+
+        function executeAI() {
+            const idea = document.getElementById('userIdea').value || "Konsep Utama";
+            const combined = (idea + " " + detectedOCR).trim().toUpperCase();
+            
+            // Generate 3 variasi
+            currentVariants = [
+                generateText('edukasi', combined),
+                generateText('kontroversi', combined),
+                generateText('storytelling', combined)
+            ];
+
+            saveToHistory(idea, currentVariants[0]);
+            showVariant(0);
+            document.getElementById('placeholderUI').classList.add('hidden');
+            document.getElementById('previewUI').classList.remove('hidden');
+        }
+
+        function generateText(type, ide) {
+            const data = DB[type];
+            const h = data.h[Math.floor(Math.random() * data.h.length)];
+            const b = data.b[Math.floor(Math.random() * data.b.length)];
+            const c = data.c[Math.floor(Math.random() * data.c.length)];
+            return `${h}\n\n${b}\n\n${c}`.replace(/\[IDE\]/g, ide);
+        }
+
+        function showVariant(idx) {
+            activeIdx = idx;
+            const text = currentVariants[idx];
+            document.getElementById('outText').innerText = text;
+            
+            // Update Tab UI
+            [0,1,2].forEach(i => document.getElementById('tab'+i).classList.remove('tab-active'));
+            document.getElementById('tab'+idx).classList.add('tab-active');
+            
+            // SEO Audit
+            document.getElementById('charCount').innerText = text.length;
+            document.getElementById('wordCount').innerText = text.split(/\s+/).length;
+        }
+
+        // 3. Ghost Writer Mode (Parafrase Lokal)
+        function applyGhostWriter() {
+            let text = document.getElementById('outText').innerText;
+            const map = {
+                "bagus": "spektakuler",
+                "cara": "metodologi",
+                "sulit": "penuh tantangan",
+                "mungkin": "berpotensi besar",
+                "banget": "secara signifikan",
+                "coba": "implementasikan",
+                "gagal": "kurang teroptimasi"
+            };
+            
+            Object.keys(map).forEach(key => {
+                const regex = new RegExp(key, "gi");
+                text = text.replace(regex, map[key]);
+            });
+            
+            currentVariants[activeIdx] = text;
+            showVariant(activeIdx);
+        }
+
+        // 4. Local History System
+        function saveToHistory(title, snippet) {
+            let history = JSON.parse(localStorage.getItem('scrypt_history') || '[]');
+            history.unshift({ title, snippet, date: new Date().toLocaleTimeString() });
+            history = history.slice(0, 10); // Simpan 10 saja
+            localStorage.setItem('scrypt_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const history = JSON.parse(localStorage.getItem('scrypt_history') || '[]');
+            list.innerHTML = history.map((item, i) => `
+                <div class="history-card p-3 rounded-xl border border-white/5" onclick="loadHistoryItem(${i})">
+                    <p class="text-[10px] font-bold text-white truncate">${item.title}</p>
+                    <p class="text-[8px] text-gray-500">${item.date}</p>
+                </div>
+            `).join('');
+        }
+        renderHistory();
+
+        function loadHistoryItem(i) {
+            const history = JSON.parse(localStorage.getItem('scrypt_history') || '[]');
+            document.getElementById('userIdea').value = history[i].title;
+            executeAI();
+        }
+
+        // 5. PDF & Copy
+        function copyResult() {
+            navigator.clipboard.writeText(document.getElementById('outText').innerText);
+            alert("Teks Varian " + (activeIdx+1) + " disalin!");
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const brand = document.getElementById('brandName').value || "SCRYPT USER";
+            
+            doc.setFontSize(22);
+            doc.setTextColor(212, 175, 55);
+            doc.text("LAPORAN KONTEN SCRYPT", 20, 20);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("Brand: " + brand + " | Tanggal: " + new Date().toLocaleDateString(), 20, 30);
+            
+            let y = 50;
+            currentVariants.forEach((v, i) => {
+                doc.setFontSize(14);
+                doc.setTextColor(0);
+                doc.text("VARIAN " + (i+1), 20, y);
+                doc.setFontSize(11);
+                const splitText = doc.splitTextToSize(v, 170);
+                doc.text(splitText, 20, y + 10);
+                y += (splitText.length * 7) + 20;
+            });
+            
+            doc.save("Konten-Scrypt-" + brand + ".pdf");
+        }
+    </script>
+</body>
+</html>
